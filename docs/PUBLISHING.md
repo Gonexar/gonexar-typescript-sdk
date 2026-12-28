@@ -20,13 +20,15 @@ O job `npm` usa [Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
 3. No GitHub, crie o environment `npm` em **Settings > Environments**.
 4. No GitHub, crie a variável de repositório `NPM_ENABLED` com o valor `true` em **Settings > Secrets and variables > Actions > Variables**.
 
+A primeira versão não é registrada no site sozinha: com o npm desligado, o job `site` é pulado, e publicar à mão não o executa. Depois do passo 4, re-execute todos os jobs do **Publish SDK** no mesmo commit da `master`. O job `npm` confere que o pacote publicado é igual ao gerado, e o `site` registra a versão.
+
 O npm descarta uma configuração que não publicar nada em 2 dias, então faça os passos 2 a 4 perto da release seguinte.
 
-Uma versão publicada no npm nunca pode ser substituída. O pacote é público mesmo com o repositório privado, e os links do README para a documentação só abrem para o público se o repositório for público.
+Uma versão publicada no npm nunca pode ser substituída. Se a `master` receber outro conteúdo com uma versão que já está no npm, o workflow falha antes de criar a tag: lance uma versão nova. O pacote é público mesmo com o repositório privado, e os links do README para a documentação só abrem para o público se o repositório for público.
 
 ## Página no site
 
-Cada release na `master` também registra a versão na API do Gonexar, no job `site` do `publish.yml`, depois do npm e da GitHub Release. A versão entra como pendente e só aparece no site depois que alguém a aprova no admin (`/admin/sdks`).
+Cada release na `master` também registra a versão na API do Gonexar, no job `site` do `publish.yml`, depois do npm e da GitHub Release. Sem o npm habilitado, esse job é pulado. A versão entra como pendente e só aparece no site depois que alguém a aprova no admin (`/admin/sdks`).
 
 O script `scripts/ci/sdk-publication-payload.ts` monta o que é enviado:
 

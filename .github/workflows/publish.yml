@@ -102,7 +102,8 @@ jobs:
 
   # npm por Trusted Publishing (token OIDC do GitHub Actions, sem secret). So roda depois que o
   # publisher for cadastrado no npm e a variavel de repositorio NPM_ENABLED=true for criada
-  # (docs/PUBLISHING.md). Uma versao do npm nunca pode ser substituida: re-execucoes a ignoram.
+  # (docs/PUBLISHING.md). Uma versao do npm nunca pode ser substituida: uma re-execucao a
+  # ignora se o conteudo for o mesmo e falha, antes da tag, se for outro.
   npm:
     needs: build
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master' && vars.NPM_ENABLED == 'true'
@@ -127,7 +128,15 @@ jobs:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
           if [ "$(npm view "gonexar@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
-            echo "gonexar@$VERSION ja esta no npm; nada a publicar."
+            mkdir published built
+            npm pack "gonexar@$VERSION" --silent --pack-destination published
+            tar -xzf published/*.tgz -C published --strip-components=1 && rm published/*.tgz
+            tar -xzf pack/*.tgz -C built --strip-components=1
+            if ! diff -r published built; then
+              echo "::error::gonexar@$VERSION ja esta no npm com outro conteudo. Lance uma versao nova."
+              exit 1
+            fi
+            echo "gonexar@$VERSION ja esta no npm com o mesmo conteudo; nada a publicar."
           else
             npm publish ./pack/*.tgz
           fi

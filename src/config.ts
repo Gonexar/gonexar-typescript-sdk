@@ -43,9 +43,9 @@ export class GonexarConfig {
       );
     }
     const timeoutMs = options.timeoutMs ?? 15_000;
-    if (!(timeoutMs > 0 && timeoutMs <= MAX_TIMEOUT_MS)) {
+    if (!(Number.isInteger(timeoutMs) && timeoutMs > 0 && timeoutMs <= MAX_TIMEOUT_MS)) {
       throw new RangeError(
-        `timeoutMs must be positive and at most ${MAX_TIMEOUT_MS}, was ${timeoutMs}.`,
+        `timeoutMs must be an integer from 1 to ${MAX_TIMEOUT_MS}, was ${timeoutMs}.`,
       );
     }
     const httpLogLevel = options.httpLogLevel ?? HttpLogLevel.NONE;

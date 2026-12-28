@@ -26,7 +26,7 @@ describe("GonexarConfig", () => {
     },
   );
 
-  test.each([0, -1, NaN, Infinity, 2 ** 31])("timeout %d is refused", (timeoutMs) => {
+  test.each([0, -1, 1500.5, NaN, Infinity, 2 ** 31])("timeout %d is refused", (timeoutMs) => {
     expect(() => new GonexarConfig({ apiKey: "key", timeoutMs })).toThrow(/timeoutMs/);
   });
 

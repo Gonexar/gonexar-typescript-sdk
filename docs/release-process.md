@@ -11,7 +11,7 @@ Mesmo processo dos SDKs Android (`gonexar-android-sdk`) e Python (`gonexar-pytho
    - Espere o workflow terminar antes de abrir o PR para `master`: o commit dele é feito com o `GITHUB_TOKEN`, que não dispara os checks do PR.
 3. Correções da release: PR para `release/X.Y.Z` (os testes rodam nesses PRs). Atualize o `CHANGELOG.md` aqui, na seção da versão.
 4. **PR `release/X.Y.Z` -> `master`.** O job `version-check` reprova o PR se a versão não for nova, não for maior que a última tag ou não bater com o nome da branch.
-5. **Merge em `master`:** o workflow **Publish SDK** testa, gera o pacote, publica no npm (quando habilitado; veja [Publicação](PUBLISHING.md)), cria a tag `vX.Y.Z` no commit do merge e a GitHub Release com notas geradas, com o pacote anexado. Por fim, registra a versão na API, para aprovação no admin do site. Re-executar é seguro.
+5. **Merge em `master`:** o workflow **Publish SDK** testa, gera o pacote, publica no npm (quando habilitado; veja [Publicação](PUBLISHING.md)), cria a tag `vX.Y.Z` no commit do merge e a GitHub Release com notas geradas, com o pacote anexado. Por fim, se o npm estiver habilitado, registra a versão na API, para aprovação no admin do site. Re-executar é seguro.
 6. Back-merge: PR `release/X.Y.Z` -> `developer`.
 
 Nunca edite a versão à mão: ela vem do nome da branch.

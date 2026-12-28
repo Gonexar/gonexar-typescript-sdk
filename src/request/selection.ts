@@ -57,9 +57,10 @@ abstract class FilteredSelection<Name extends string> extends Selection {
   }
 
   toJSON(): Record<string, unknown> {
-    const given = Object.entries<readonly string[]>(this.filters).filter(
-      ([, values]) => values.length > 0,
-    );
+    // Copies: changing the payload does not change this selection.
+    const given = Object.entries<readonly string[]>(this.filters)
+      .filter(([, values]) => values.length > 0)
+      .map(([name, values]) => [name, [...values]] as const);
     return { resource: this.resource, ...Object.fromEntries(given) };
   }
 }
@@ -70,7 +71,13 @@ function checkedValues(name: string, values: FilterValues | undefined): readonly
   if (!Array.isArray(values) && !(values instanceof Set)) {
     throw new TypeError(`${name} must be an array or a Set of strings, was ${typeof values}.`);
   }
-  return [...new Set<string>(values)];
+  const entries = new Set<unknown>(values);
+  for (const entry of entries) {
+    if (typeof entry !== "string") {
+      throw new TypeError(`${name} must have only strings, had ${String(entry)}.`);
+    }
+  }
+  return [...entries] as string[];
 }
 
 /**

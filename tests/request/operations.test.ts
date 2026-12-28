@@ -216,6 +216,21 @@ describe("selections", () => {
     );
   });
 
+  test.each([[[2023]], [[null]], [[undefined]], [new Set([2023])]])(
+    "filter values %o that are not strings are refused",
+    (values) => {
+      expect(() => new EmbargoSelection({ anos: values as never })).toThrow(
+        /anos must have only strings/,
+      );
+    },
+  );
+
+  test("changing the payload does not change the selection", () => {
+    const sigef = new SigefSelection({ naturezas: ["PARTICULAR"] });
+    (sigef.toJSON()["naturezas"] as string[]).length = 0;
+    expect(sigef.toJSON()).toEqual({ resource: "SIGEF", naturezas: ["PARTICULAR"] });
+  });
+
   test("a misspelled filter is refused instead of selecting everything", () => {
     const filters = { targetSex: ["MALE"] } as object;
     expect(() => new PrisonSelection(filters)).toThrow(/PRISON has no filter targetSex/);

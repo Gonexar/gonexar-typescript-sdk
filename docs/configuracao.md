@@ -19,7 +19,7 @@ Gonexar.initialize(
 | Campo | Padrão | O que é |
 |---|---|---|
 | `apiKey` | obrigatório | A API key do Gonexar, enviada no header `X-API-KEY`. Uma chave em branco, com espaço ou com quebra de linha lança `RangeError`. |
-| `timeoutMs` | `15000` | A espera máxima pela chamada inteira, em milissegundos: da conexão ao último byte da resposta. Quando estoura, a chamada falha como `NetworkError`. |
+| `timeoutMs` | `15000` | A espera máxima pela chamada inteira, em milissegundos inteiros: da conexão ao último byte da resposta. Quando estoura, a chamada falha como `NetworkError`. |
 | `httpLogLevel` | `NONE` | O que é registrado: `NONE`, `BASIC`, `HEADERS` ou `BODY`. |
 | `httpLogger` | `console.info` | A função que recebe cada linha de log. |
 
@@ -41,11 +41,13 @@ Chame `initialize` uma vez em cada processo. Workers (`cluster`, `worker_threads
 Para enviar os logs ao logger da sua aplicação:
 
 ```ts
-new GonexarConfig({
-  apiKey: process.env.GONEXAR_API_KEY ?? "",
-  httpLogLevel: HttpLogLevel.BASIC,
-  httpLogger: (linha) => console.error(`[gonexar] ${linha}`),
-});
+Gonexar.initialize(
+  new GonexarConfig({
+    apiKey: process.env.GONEXAR_API_KEY ?? "",
+    httpLogLevel: HttpLogLevel.BASIC,
+    httpLogger: (linha) => console.error(`[gonexar] ${linha}`),
+  }),
+);
 ```
 
 | Nível | O que registra |

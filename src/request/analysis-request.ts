@@ -84,6 +84,8 @@ function jsonCopy(value: JsonObject): JsonObject {
 /**
  * What each match carries besides its identity, in the operations that support it.
  *
+ * Each option left out here is false. An operation without a configuration gets both from the API.
+ *
  * CAR_REGULATORY_ASSESSMENT accepts it but never returns geometry or metadata.
  */
 export class ResultConfiguration {

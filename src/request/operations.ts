@@ -15,7 +15,7 @@ export interface LocationIntersectsOptions {
   radiusDetection: number;
   /** Records included in the analysis. */
   selection: Selection;
-  /** What each match brings besides the record. Default: the API's, no geometry or metadata. */
+  /** What each match brings besides the record. Default: the API's, geometry and metadata. */
   configuration?: ResultConfiguration | undefined;
   /** Measurements computed for each record found. */
   enrichments?: readonly Enrichment[] | undefined;
@@ -28,7 +28,7 @@ export interface LocationProximityOptions {
   threshold: number;
   /** Records included in the analysis. */
   selection: Selection;
-  /** What each match brings besides the record. Default: the API's, no geometry or metadata. */
+  /** What each match brings besides the record. Default: the API's, geometry and metadata. */
   configuration?: ResultConfiguration | undefined;
   /** Measurements computed for each record found. */
   enrichments?: readonly Enrichment[] | undefined;
@@ -41,7 +41,7 @@ export interface RouteIntersectsOptions {
   radiusDetection: number;
   /** Records included in the analysis. */
   selection: Selection;
-  /** What each match brings besides the record. Default: the API's, no geometry or metadata. */
+  /** What each match brings besides the record. Default: the API's, geometry and metadata. */
   configuration?: ResultConfiguration | undefined;
   /** Measurements computed for each record found. */
   enrichments?: readonly Enrichment[] | undefined;

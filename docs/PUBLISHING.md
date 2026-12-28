@@ -10,7 +10,7 @@
 
 O job `npm` usa [Trusted Publishing](https://docs.npmjs.com/trusted-publishers/): o npm aceita o token OIDC do GitHub Actions, sem nenhum secret guardado. Enquanto a configuração abaixo não existir, o job é pulado e a GitHub Release sai normalmente.
 
-1. O npm configura o publisher na página de um pacote que já existe. Por isso, a primeira versão sai à mão: baixe o `.tgz` da GitHub Release e rode `npm login` e `npm publish gonexar-X.Y.Z.tgz` com a conta dona do nome `gonexar`.
+1. O npm configura o publisher na página de um pacote que já existe. Por isso, a primeira versão sai à mão: baixe o `.tgz` da GitHub Release e rode `npm login` e `npm publish gonexar-X.Y.Z.tgz` com um usuário do npm que tenha 2FA. O pacote fica nesse usuário, mesmo que ele faça parte de uma organização.
 2. No npm, em **gonexar > Settings > Trusted Publisher**, escolha GitHub Actions:
    - Organization or user: `Gonexar`
    - Repository: `gonexar-typescript-sdk`

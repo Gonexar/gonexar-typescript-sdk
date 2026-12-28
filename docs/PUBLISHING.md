@@ -8,21 +8,29 @@
 
 ## Habilitar o npm
 
-O job `npm` usa [Trusted Publishing](https://docs.npmjs.com/trusted-publishers/): o npm aceita o token OIDC do GitHub Actions, sem nenhum secret guardado. Enquanto a configuração abaixo não existir, o job é pulado e a GitHub Release sai normalmente.
+O job `npm` usa [Trusted Publishing](https://docs.npmjs.com/trusted-publishers/): o npm aceita o token OIDC do GitHub Actions, sem nenhum secret guardado. Ele só roda quando a variável `NPM_ENABLED` existe. Sem ela, a GitHub Release sai normalmente, e os jobs `npm` e `site` são pulados.
 
-1. O npm configura o publisher na página de um pacote que já existe. Por isso, a primeira versão sai à mão: baixe o `.tgz` da GitHub Release e rode `npm login` e `npm publish gonexar-X.Y.Z.tgz` com um usuário do npm que tenha 2FA. O pacote fica nesse usuário, mesmo que ele faça parte de uma organização.
-2. No npm, em **gonexar > Settings > Trusted Publisher**, escolha GitHub Actions:
-   - Organization or user: `Gonexar`
-   - Repository: `gonexar-typescript-sdk`
-   - Workflow filename: `publish.yml`
-   - Environment name: `npm`
-   - Allowed actions: marque `npm publish`
-3. No GitHub, crie o environment `npm` em **Settings > Environments**.
-4. No GitHub, crie a variável de repositório `NPM_ENABLED` com o valor `true` em **Settings > Secrets and variables > Actions > Variables**.
+### Primeira versão
 
-A primeira versão não é registrada no site sozinha: com o npm desligado, o job `site` é pulado, e publicar à mão não o executa. Depois do passo 4, re-execute todos os jobs do **Publish SDK** no mesmo commit da `master`. O job `npm` confere que o pacote publicado é igual ao gerado, e o `site` registra a versão.
+O npm configura o publisher na página de um pacote que já existe. Por isso, a primeira versão sai à mão, depois do merge na `master`:
 
-O npm descarta uma configuração que não publicar nada em 2 dias, então faça os passos 2 a 4 perto da release seguinte.
+1. Baixe o `.tgz` da GitHub Release e rode `npm login` e `npm publish gonexar-X.Y.Z.tgz` com um usuário do npm que tenha 2FA. O pacote fica nesse usuário, mesmo que ele faça parte de uma organização.
+2. No GitHub, crie a variável de repositório `NPM_ENABLED` com o valor `true` em **Settings > Secrets and variables > Actions > Variables**. Antes do passo 1, ela faria o job `npm` tentar publicar sem permissão e falhar.
+3. Em **Actions > Publish SDK > Run workflow**, escolha a `master`, antes de qualquer outro merge nela. O job `npm` confere que o pacote publicado é igual ao gerado e não publica nada, então o Trusted Publisher ainda não é necessário. O job `site` registra a versão.
+
+### Segunda versão
+
+Cadastre o Trusted Publisher pouco antes do merge da release na `master`. O npm descarta uma configuração nova que não publicar nada em 2 dias; se isso acontecer, apague-a e crie outra.
+
+No npm, em **gonexar > Settings > Trusted Publisher**, escolha GitHub Actions:
+
+- Organization or user: `Gonexar`
+- Repository: `gonexar-typescript-sdk`
+- Workflow filename: `publish.yml`
+- Environment name: `npm` (o GitHub cria esse environment sozinho, na primeira execução do job)
+- Allowed actions: marque `npm publish`
+
+Depois da primeira publicação por ele, a configuração não expira, e as versões seguintes saem só com o merge.
 
 Uma versão publicada no npm nunca pode ser substituída. Se a `master` receber outro conteúdo com uma versão que já está no npm, o workflow falha antes de criar a tag: lance uma versão nova. O pacote é público mesmo com o repositório privado, e os links do README para a documentação só abrem para o público se o repositório for público.
 

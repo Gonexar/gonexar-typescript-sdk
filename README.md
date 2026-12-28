@@ -15,6 +15,7 @@ As análises são um **apoio à decisão**: mostram o que foi encontrado e não 
 
 | Guia | O que cobre |
 |---|---|
+| [Integração](https://github.com/Gonexar/gonexar-typescript-sdk/blob/master/docs/integracao.md) | Da instalação à produção: Express, NestJS, GeoJSON, novas tentativas e testes |
 | [Análises](https://github.com/Gonexar/gonexar-typescript-sdk/blob/master/docs/analises.md) | Exemplos de cada análise: código, requisição, resposta e leitura do resultado |
 | [Configuração](https://github.com/Gonexar/gonexar-typescript-sdk/blob/master/docs/configuracao.md) | `GonexarConfig`, a API key, o tempo das chamadas e os logs |
 | [Erros](https://github.com/Gonexar/gonexar-typescript-sdk/blob/master/docs/erros.md) | Cada `GonexarError`, novas tentativas e testes sem chamar a API |

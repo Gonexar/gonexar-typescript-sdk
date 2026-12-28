@@ -84,8 +84,9 @@ const result = await Gonexar.analyze(
 const car = result
   .resultOf(OperationNames.CAR_REGULATORY_ASSESSMENT)
   ?.interpret(Interpreters.CAR_REGULATORY_ASSESSMENT);
+if (car === undefined) throw new Error("A resposta não traz a análise.");
 
-for (const { resource, areaHa, percent } of car?.matches ?? []) {
+for (const { resource, areaHa, percent } of car.matches) {
   console.log(`${resource.type}: ${areaHa.toFixed(2)} ha (${percent.toFixed(2)}% do imóvel)`);
 }
 ```
@@ -483,6 +484,9 @@ export async function avaliarLote(
   gravar: (referencia: string, resultado: Avaliacao | GonexarError) => Promise<void>,
   simultaneas = 4,
 ): Promise<void> {
+  if (!Number.isInteger(simultaneas) || simultaneas < 1) {
+    throw new RangeError("simultaneas deve ser um inteiro a partir de 1.");
+  }
   const pendentes = [...imoveis];
 
   async function trabalhar() {
@@ -501,15 +505,20 @@ export async function avaliarLote(
     }
   }
 
-  try {
-    await Promise.all(Array.from({ length: simultaneas }, trabalhar));
-  } finally {
+  function parar(error: unknown): never {
     pendentes.length = 0; // depois de uma falha, nenhum imóvel novo é enviado
+    throw error;
   }
+
+  // Espera também as chamadas em andamento, para que sejam gravadas antes de o erro sair daqui.
+  const trabalhos = Array.from({ length: simultaneas }, () => trabalhar().catch(parar));
+  const fins = await Promise.allSettled(trabalhos);
+  const falha = fins.find((fim) => fim.status === "rejected");
+  if (falha) throw falha.reason;
 }
 ```
 
-A função chama `gravar` com a avaliação ou o erro de cada imóvel assim que ele termina. Grave cada resultado na hora, para não repetir as análises prontas se o lote parar no meio. As chamadas que já estavam em andamento quando o lote parou ainda terminam e são gravadas.
+A função chama `gravar` com a avaliação ou o erro de cada imóvel assim que ele termina. Grave cada resultado na hora, para não repetir as análises prontas se o lote parar no meio. As chamadas que já estavam em andamento quando o lote parou ainda terminam e são gravadas, e só então a função lança o erro.
 
 ## Testar sem chamar a API
 

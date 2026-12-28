@@ -69,8 +69,9 @@ const result = await Gonexar.analyze(
 const car = result
   .resultOf(OperationNames.CAR_REGULATORY_ASSESSMENT)
   ?.interpret(Interpreters.CAR_REGULATORY_ASSESSMENT);
+if (car === undefined) throw new Error("A resposta não traz a análise.");
 
-for (const { resource, areaHa, percent } of car?.matches ?? []) {
+for (const { resource, areaHa, percent } of car.matches) {
   console.log(`${resource.type}: ${areaHa} ha (${percent}% do imóvel)`);
 }
 ```

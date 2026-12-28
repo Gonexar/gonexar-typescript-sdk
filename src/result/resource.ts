@@ -241,7 +241,7 @@ export interface SigefParcel {
 /**
  * A classified area (`AREA`). Enumerated fields are the API's strings (`MILITARY`...).
  *
- * `polygon` (GeoJSON) and `metadata` come only when the request's configuration asked for them.
+ * `polygon` (GeoJSON) and `metadata` come unless the request's configuration leaves them out.
  */
 export interface Area {
   readonly title: string | null;
@@ -258,7 +258,7 @@ export interface Area {
 /**
  * A prison (`PRISON`). Enumerated fields are the API's strings (`CLOSED_REGIME`...).
  *
- * `polygon` (GeoJSON) and `metadata` come only when the request's configuration asked for them.
+ * `polygon` (GeoJSON) and `metadata` come unless the request's configuration leaves them out.
  */
 export interface Prison {
   readonly title: string | null;

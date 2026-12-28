@@ -7,6 +7,7 @@ Mesmo processo dos SDKs Android (`gonexar-android-sdk`) e Python (`gonexar-pytho
 1. Feature e correção: PR para `developer`. Cada merge gera o pacote `X.Y.Z-dev.N` como artefato do workflow.
 2. **Abrir a release:** criar `release/X.Y.Z` a partir de `developer` (botão de branch do GitHub ou `git push origin developer:refs/heads/release/X.Y.Z`).
    - O workflow **Release prepare** valida `X.Y.Z` (formato, sem tag, maior que a última `v*`) e grava a versão em `package.json`, `package-lock.json` e `src/internal/version.ts` com um commit `chore(release): versao X.Y.Z` na própria branch.
+   - Se a `developer` já está em `X.Y.Z`, o workflow não grava nem valida nada; uma versão já lançada só é recusada no `version-check` do PR para `master`.
    - Nome inválido ou versão repetida: o workflow falha e nada é gravado. Apague a branch e crie outra com o nome certo.
    - Espere o workflow terminar antes de abrir o PR para `master`: o commit dele é feito com o `GITHUB_TOKEN`, que não dispara os checks do PR.
 3. Correções da release: PR para `release/X.Y.Z` (os testes rodam nesses PRs). Atualize o `CHANGELOG.md` aqui, na seção da versão.

@@ -100,8 +100,8 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: echo "### Gonexar TypeScript SDK $VERSION" >> "$GITHUB_STEP_SUMMARY"
 
-  # npm por Trusted Publishing (token OIDC do GitHub Actions, sem secret). So roda depois que o
-  # publisher for cadastrado no npm e a variavel de repositorio NPM_ENABLED=true for criada
+  # npm por Trusted Publishing (token OIDC do GitHub Actions, sem secret). So roda com a
+  # variavel de repositorio NPM_ENABLED=true, criada depois da primeira publicacao a mao
   # (docs/PUBLISHING.md). Uma versao do npm nunca pode ser substituida: uma re-execucao a
   # ignora se o conteudo for o mesmo e falha, antes da tag, se for outro.
   npm:

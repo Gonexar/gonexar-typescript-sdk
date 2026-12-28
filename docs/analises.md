@@ -208,7 +208,7 @@ Dentro de um filtro, basta o registro ter um dos valores. Entre filtros diferent
 
 ### Opções
 
-- `configuration: new ResultConfiguration({ includeGeometry: true, includeMetadata: true })` traz o polígono (GeoJSON) e os metadados de cada registro. Peça só o que for usar, porque eles aumentam a resposta.
+- `configuration` escolhe se cada registro traz o polígono (GeoJSON) e os metadados. Sem ela, a API envia os dois, e a resposta fica maior. `new ResultConfiguration()` tira os dois, e `new ResultConfiguration({ includeGeometry: true })` traz só o polígono.
 - `enrichments: [new Enrichment(EnrichmentNames.AREA, MeasurementUnits.SQUARE_KILOMETER)]` calcula uma medida de cada registro, que chega em `resource.measurements`. `AREA` usa unidades quadradas e `PERIMETER`, lineares.
 
 ### O registro encontrado
@@ -220,7 +220,7 @@ As três análises devolvem `matches`, e cada match tem as medidas da análise e
 | `type` | O recurso (`ResourceTypes`). A API não o informa nestas análises, então o SDK o reconhece pelos campos do registro. Vem `UNKNOWN` quando o recurso é novo para o SDK. |
 | `resourceId` | A identidade do registro. |
 | `title` | O nome do registro. |
-| `fields` | Todos os campos, como a API enviou, inclusive `polygon` e `metadata` quando pedidos. |
+| `fields` | Todos os campos, como a API enviou, inclusive `polygon` e `metadata`, a não ser que a `configuration` os tire. |
 | `measurements` | Os enrichments calculados, por nome: `{ value, unit }`. |
 
 As visões tipadas são `asArea()`, `asPrison()`, `asConservationUnit()`, `asEmbargo()`, `asIndigenousLand()` e `asSigefParcel()`. Cada uma devolve `null` quando o registro é de outro recurso. Um campo que não está na visão, como `grupo` de uma unidade de conservação, está em `fields`.

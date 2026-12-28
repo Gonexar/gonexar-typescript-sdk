@@ -1,0 +1,84 @@
+name: CI
+
+# Fluxo developer -> release/X.Y.Z -> master (docs/release-process.md), igual nos SDKs Android e
+# Python, na API, no gateway e no site:
+#   - testes: em PR para developer ou release/** (correcoes feitas na branch de release). O PR
+#     release/X -> master nao repete os testes: todo commit ali ja passou por um PR testado. O job
+#     aparece como "skipped", o que conta como sucesso para checks obrigatorios.
+#   - version-check: em PR para master, a versao de package.json precisa ser nova, maior que a
+#     ultima tag vX.Y.Z e igual ao X.Y.Z da branch release/X.Y.Z.
+#   - publicacao, tag e GitHub Release: no publish.yml, no push em master.
+on:
+  pull_request:
+    branches: [developer, master, "release/**"]
+    # edited: trocar a base do PR muda quais jobs valem (testes ou version-check).
+    types: [opened, synchronize, reopened, edited]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  version-check:
+    if: github.base_ref == 'master'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify version bump
+        run: scripts/ci/release.sh check
+
+  lint:
+    if: github.base_ref != 'master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint and format
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+  test:
+    if: github.base_ref != 'master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # A primeira e a minima de "engines"; a ultima vai para a pagina do SDK como a mais nova testada.
+        node-version: ["22.12", "24", "26"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Unit tests and coverage report
+        run: npm run coverage
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gonexar-reports-${{ matrix.node-version }}
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 14

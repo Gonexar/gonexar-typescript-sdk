@@ -1,0 +1,216 @@
+name: Publish SDK
+
+# pull_request -> dry run: gera o pacote X.Y.Z-dev.N e o confere, sem publicar.
+# developer    -> gera X.Y.Z-dev.N e guarda como artefato do workflow.
+# master       -> merge de release/X.Y.Z: publica X.Y.Z no npm (quando a variavel NPM_ENABLED existe)
+#                 e, depois, scripts/ci/release.sh publish cria a tag vX.Y.Z e a GitHub Release (notas
+#                 geradas), com o pacote anexado. Por fim, registra a versao na API para aprovacao no
+#                 site.
+# A versao vem de `version` em package.json, gravada pelo workflow Release prepare a partir do nome
+# da branch release/X.Y.Z. Nunca edite a mao (docs/release-process.md).
+on:
+  push:
+    branches: [developer, master]
+  pull_request:
+    branches: [developer, master, "release/**"]
+  workflow_dispatch:
+
+# Publicacoes da mesma branch rodam em fila, nunca canceladas: nem no meio, nem enquanto esperam
+# (o padrao do GitHub guarda uma so execucao pendente e descarta as outras).
+concurrency:
+  group: publish-${{ github.ref }}
+  queue: max
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IS_RELEASE: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/master' }}
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # Fora da master, a versao ganha o sufixo -dev.N so neste runner; nada e commitado.
+      - name: Resolve version
+        id: version
+        run: |
+          VERSION=$(node -p 'require("./package.json").version')
+          if [ "$IS_RELEASE" != "true" ]; then
+            VERSION="$VERSION-dev.$GITHUB_RUN_NUMBER"
+            npm version "$VERSION" --no-git-tag-version >/dev/null
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Versao: $VERSION"
+
+      # Re-executar o mesmo merge e seguro (a tag aponta para este commit); um merge novo com a
+      # versao de uma release ja lancada falha antes de publicar qualquer coisa.
+      - name: Ensure release version is new
+        if: env.IS_RELEASE == 'true'
+        env:
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          if TAG_SHA=$(git rev-parse -q --verify "refs/tags/$TAG^{commit}") && [ "$TAG_SHA" != "$GITHUB_SHA" ]; then
+            echo "::error::A tag $TAG ja aponta para $TAG_SHA. Abra a proxima release/X.Y.Z a partir de developer."
+            exit 1
+          fi
+
+      - run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      # O que a release envia ao site (job site), montado em toda execucao para pegar cedo uma analise
+      # sem textos em publication/sdk-page.json.
+      - name: Check SDK publication payload
+        run: node scripts/ci/sdk-publication-payload.ts "$RUNNER_TEMP/sdk-publication.json"
+
+      - name: Build package
+        run: |
+          mkdir pack
+          npm pack --pack-destination pack
+
+      # O pacote que sai daqui precisa instalar e importar sozinho, fora do repositorio.
+      - name: Smoke test the package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: scripts/ci/smoke-test.sh pack/*.tgz "$VERSION"
+
+      - name: Upload package as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gonexar-typescript-sdk
+          path: pack/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Summary
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: echo "### Gonexar TypeScript SDK $VERSION" >> "$GITHUB_STEP_SUMMARY"
+
+  # npm por Trusted Publishing (token OIDC do GitHub Actions, sem secret). So roda depois que o
+  # publisher for cadastrado no npm e a variavel de repositorio NPM_ENABLED=true for criada
+  # (docs/PUBLISHING.md). Uma versao do npm nunca pode ser substituida: re-execucoes a ignoram.
+  npm:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master' && vars.NPM_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: gonexar-typescript-sdk
+          path: pack/
+
+      - name: Publish
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          if [ "$(npm view "gonexar@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
+            echo "gonexar@$VERSION ja esta no npm; nada a publicar."
+          else
+            npm publish ./pack/*.tgz
+          fi
+
+  # Mesmo script dos outros repositorios: tag vX.Y.Z no commit do merge e GitHub Release com notas
+  # geradas desde a tag anterior. Idempotente; o pacote e anexado (ou substituido) depois. Com o npm
+  # desligado (job "skipped"), a release sai mesmo assim.
+  release:
+    needs: [build, npm]
+    if: >-
+      !cancelled() && needs.build.result == 'success' &&
+      (needs.npm.result == 'success' || needs.npm.result == 'skipped') &&
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: gonexar-typescript-sdk
+          path: pack/
+
+      - name: Create tag and GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          scripts/ci/release.sh publish
+          gh release upload "v$VERSION" pack/*.tgz --clobber
+
+  # Registra a versao na API como PENDING, igual aos SDKs Android e Python; ela so aparece no site
+  # depois de aprovada no admin (docs/PUBLISHING.md). So roda depois do npm, porque a pagina ensina a
+  # instalar de la. Autentica com o token OIDC do GitHub Actions: a API aceita este repositorio na
+  # master. 201 = nova, 200 = reenvio de uma pendente ou rejeitada, 409 = ja aprovada ou revogada.
+  site:
+    needs: [build, npm, release]
+    if: >-
+      !cancelled() && needs.npm.result == 'success' && needs.release.result == 'success' &&
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # A hora e a do envio ao npm, que pode levar alguns segundos para aparecer no registro.
+      - name: Build SDK publication payload
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          for _ in 1 2 3 4 5 6 7 8; do
+            PUBLISHED_AT=$(curl -sSf https://registry.npmjs.org/gonexar | jq -r --arg v "$VERSION" '.time[$v] // empty') || true
+            [ -n "$PUBLISHED_AT" ] && break
+            sleep 10
+          done
+          [ -n "$PUBLISHED_AT" ] || { echo "::error::gonexar@$VERSION nao apareceu no npm."; exit 1; }
+          node scripts/ci/sdk-publication-payload.ts sdk-publication.json "$PUBLISHED_AT"
+
+      - name: Submit SDK publication for approval
+        env:
+          SDK_PUBLICATIONS_URL: ${{ vars.SDK_PUBLICATIONS_URL || 'https://api.gonexar.com/v1/ci/sdk-publications' }}
+        run: |
+          TOKEN=$(curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=gonexar-sdk-publications" | jq -r .value)
+          echo "::add-mask::$TOKEN"
+          STATUS=$(curl -sS -o response.json -w '%{http_code}' -X POST "$SDK_PUBLICATIONS_URL" \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+            --data-binary @sdk-publication.json)
+          cat response.json; echo
+          case "$STATUS" in
+            200|201) echo "Publicacao registrada ($STATUS), aguardando aprovacao no admin." ;;
+            409) echo "::notice::Esta versao ja foi aprovada ou revogada no admin. Nada a enviar." ;;
+            *) echo "::error::A API respondeu $STATUS ao registrar a publicacao."; exit 1 ;;
+          esac

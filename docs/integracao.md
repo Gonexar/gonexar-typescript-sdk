@@ -505,16 +505,15 @@ export async function avaliarLote(
     }
   }
 
-  function parar(error: unknown): never {
+  const falhas: unknown[] = [];
+  function parar(error: unknown) {
     pendentes.length = 0; // depois de uma falha, nenhum imóvel novo é enviado
-    throw error;
+    falhas.push(error);
   }
 
   // Espera também as chamadas em andamento, para que sejam gravadas antes de o erro sair daqui.
-  const trabalhos = Array.from({ length: simultaneas }, () => trabalhar().catch(parar));
-  const fins = await Promise.allSettled(trabalhos);
-  const falha = fins.find((fim) => fim.status === "rejected");
-  if (falha) throw falha.reason;
+  await Promise.all(Array.from({ length: simultaneas }, () => trabalhar().catch(parar)));
+  if (falhas.length > 0) throw falhas[0];
 }
 ```
 

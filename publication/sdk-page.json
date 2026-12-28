@@ -1,0 +1,276 @@
+{
+  "payloadSchemaVersion": "1.1.0",
+  "sdk": {
+    "id": "gonexar-typescript-sdk",
+    "name": "Gonexar TypeScript SDK",
+    "platform": "typescript",
+    "description": "For server-side TypeScript and JavaScript applications that integrate with the Gonexar geospatial analysis API, with authentication, requests, and typed results ready to use.",
+    "localized": {
+      "description": {
+        "pt-BR": "Para aplicações TypeScript e JavaScript no servidor que se integram à API de análise geoespacial do Gonexar, com autenticação, requisições e resultados tipados prontos para usar.",
+        "en": "For server-side TypeScript and JavaScript applications that integrate with the Gonexar geospatial analysis API, with authentication, requests, and typed results ready to use."
+      }
+    }
+  },
+  "api": {
+    "catalog": "analysis",
+    "catalogVersion": "1.0.0"
+  },
+  "capabilities": {
+    "carRegulatoryAssessment": {
+      "id": "gonexar.typescript.operation.car.regulatory.assessment",
+      "name": "CAR_REGULATORY_ASSESSMENT",
+      "category": "CORE",
+      "description": {
+        "pt-BR": "Cruza o polígono de um imóvel rural com unidades de conservação, embargos do ICMBio e terras indígenas. Cada registro encontrado traz a área sobreposta em hectares e o percentual do imóvel.",
+        "en": "Checks a rural property's polygon against conservation units, ICMBio embargoes, and indigenous lands. Each match brings the overlapping area in hectares and the percentage of the property."
+      },
+      "parameters": {
+        "geometry": {
+          "pt-BR": "Polígono do imóvel, enviado como a geometria da operação. Outros tipos lançam TypeError.",
+          "en": "The property's polygon, sent as the operation geometry. Other types raise TypeError."
+        }
+      },
+      "returns": {
+        "pt-BR": "Uma operação CAR_REGULATORY_ASSESSMENT para AnalysisRequest.",
+        "en": "A CAR_REGULATORY_ASSESSMENT operation for AnalysisRequest."
+      }
+    },
+    "locationIntersects": {
+      "id": "gonexar.typescript.operation.location.intersects",
+      "name": "LOCATION_INTERSECTS",
+      "category": "CORE",
+      "description": {
+        "pt-BR": "Identifica registros selecionados que contêm um ponto geográfico ou estão dentro de um raio de detecção a partir dele.",
+        "en": "Identifies selected records that contain a geographic point or lie within a detection radius of it."
+      },
+      "parameters": {
+        "location": {
+          "pt-BR": "Ponto analisado, enviado como a geometria da operação.",
+          "en": "Point analyzed, sent as the operation geometry."
+        },
+        "radiusDetection": {
+          "pt-BR": "Raio de detecção em metros: de 50 a 500, em incrementos de 50. Outros valores lançam RangeError.",
+          "en": "Detection radius in meters: 50 to 500, in steps of 50. Other values raise RangeError."
+        },
+        "selection": {
+          "pt-BR": "Registros incluídos na análise.",
+          "en": "Records included in the analysis."
+        },
+        "configuration": {
+          "pt-BR": "Define o que o resultado inclui; sem ela, valem os padrões da API.",
+          "en": "Controls what the result includes; without it, the API defaults apply."
+        },
+        "enrichments": {
+          "pt-BR": "Informações adicionais solicitadas para cada correspondência.",
+          "en": "Additional information requested for each match."
+        }
+      },
+      "returns": {
+        "pt-BR": "Uma operação LOCATION_INTERSECTS para AnalysisRequest.",
+        "en": "A LOCATION_INTERSECTS operation for AnalysisRequest."
+      }
+    },
+    "locationProximity": {
+      "id": "gonexar.typescript.operation.location.proximity",
+      "name": "LOCATION_PROXIMITY",
+      "category": "CORE",
+      "description": {
+        "pt-BR": "Identifica registros selecionados dentro de uma distância especificada de um ponto geográfico, incluindo a distância e o lado de cada registro.",
+        "en": "Identifies selected records within a specified distance of a geographic point, with the distance and side of each one."
+      },
+      "parameters": {
+        "location": {
+          "pt-BR": "Ponto analisado, enviado como a geometria da operação.",
+          "en": "Point analyzed, sent as the operation geometry."
+        },
+        "threshold": {
+          "pt-BR": "Distância máxima em metros: de 50 a 500, em incrementos de 50. Outros valores lançam RangeError.",
+          "en": "Maximum distance in meters: 50 to 500, in steps of 50. Other values raise RangeError."
+        },
+        "selection": {
+          "pt-BR": "Registros incluídos na análise.",
+          "en": "Records included in the analysis."
+        },
+        "configuration": {
+          "pt-BR": "Define o que o resultado inclui; sem ela, valem os padrões da API.",
+          "en": "Controls what the result includes; without it, the API defaults apply."
+        },
+        "enrichments": {
+          "pt-BR": "Informações adicionais solicitadas para cada correspondência.",
+          "en": "Additional information requested for each match."
+        }
+      },
+      "returns": {
+        "pt-BR": "Uma operação LOCATION_PROXIMITY para AnalysisRequest.",
+        "en": "A LOCATION_PROXIMITY operation for AnalysisRequest."
+      }
+    },
+    "routeIntersects": {
+      "id": "gonexar.typescript.operation.route.intersects",
+      "name": "ROUTE_INTERSECTS",
+      "category": "ROUTING",
+      "description": {
+        "pt-BR": "Identifica registros selecionados que uma rota atravessa ou dos quais passa dentro de um raio de detecção.",
+        "en": "Identifies selected records that a route crosses or passes within a detection radius of."
+      },
+      "parameters": {
+        "route": {
+          "pt-BR": "Rota analisada, enviada como a geometria da operação.",
+          "en": "Route analyzed, sent as the operation geometry."
+        },
+        "radiusDetection": {
+          "pt-BR": "Raio de detecção em metros: de 50 a 500, em incrementos de 50. Outros valores lançam RangeError.",
+          "en": "Detection radius in meters: 50 to 500, in steps of 50. Other values raise RangeError."
+        },
+        "selection": {
+          "pt-BR": "Registros incluídos na análise.",
+          "en": "Records included in the analysis."
+        },
+        "configuration": {
+          "pt-BR": "Define o que o resultado inclui; sem ela, valem os padrões da API.",
+          "en": "Controls what the result includes; without it, the API defaults apply."
+        },
+        "enrichments": {
+          "pt-BR": "Informações adicionais solicitadas para cada correspondência.",
+          "en": "Additional information requested for each match."
+        }
+      },
+      "returns": {
+        "pt-BR": "Uma operação ROUTE_INTERSECTS para AnalysisRequest.",
+        "en": "A ROUTE_INTERSECTS operation for AnalysisRequest."
+      }
+    }
+  },
+  "localization": {
+    "defaultLocale": "pt-BR",
+    "supportedLocales": ["pt-BR", "en"],
+    "messages": {
+      "pt-BR": {
+        "breadcrumb": ["Início", "Desenvolvedores", "SDKs", "TypeScript"],
+        "sdkDescription": "Para aplicações TypeScript e JavaScript no servidor que se integram à API de análise geoespacial do Gonexar, com autenticação, requisições e resultados tipados prontos para usar.",
+        "documentationCta": "Ver documentação no npm",
+        "currentVersion": "Versão atual",
+        "publishedAt": "Publicado em",
+        "compatibility": "Compatibilidade",
+        "installation": "Instalação",
+        "installationInstruction": "Instale o pacote no projeto da sua aplicação.",
+        "availableCapabilities": "Análises disponíveis",
+        "capabilitiesDescription": "As operações que este SDK expõe, lidas do manifesto de capacidades. Abra uma linha para ver a assinatura, os parâmetros e o retorno.",
+        "all": "Todas",
+        "core": "Core",
+        "routing": "Rotas",
+        "operation": "Operação",
+        "category": "Categoria",
+        "parameters": "Parâmetros",
+        "return": "Retorno",
+        "signature": "Assinatura",
+        "parameter": "Parâmetro",
+        "type": "Tipo",
+        "required": "Obrigatório",
+        "nullable": "Nulo",
+        "default": "Padrão",
+        "description": "Descrição",
+        "returns": "Retorno",
+        "apiOperation": "Operação da API",
+        "implementation": "Implementação",
+        "versions": "Versões",
+        "versionHistory": "histórico do SDK",
+        "versionsDescription": "Versões publicadas, da mais nova para a mais antiga. A versão atual aparece destacada.",
+        "compatibilityDescription": "Versões mínimas exigidas e a versão mais nova em que o SDK foi testado.",
+        "minimum": "Mínimo",
+        "testedThrough": "Testado até",
+        "copy": "Copiar",
+        "copied": "Copiado",
+        "unknown": "Não informado",
+        "requiredCount": "obrigatórios",
+        "parameterCount": "parâmetros",
+        "channelLabels": {
+          "ALPHA": "ALPHA",
+          "BETA": "BETA",
+          "RC": "RC",
+          "STABLE": "ESTÁVEL"
+        },
+        "repositoryLabels": {
+          "LOCAL": "Local",
+          "NPM": "npm"
+        },
+        "version": "Versão",
+        "channel": "Canal",
+        "repositories": "Repositórios",
+        "tag": "Tag",
+        "commit": "Commit",
+        "current": "Atual",
+        "newer": "Mais nova",
+        "viewRelease": "Ver release",
+        "noReleaseNotes": "Sem notas de release",
+        "node": "Node.js"
+      },
+      "en": {
+        "breadcrumb": ["Home", "Developers", "SDKs", "TypeScript"],
+        "sdkDescription": "For server-side TypeScript and JavaScript applications that integrate with the Gonexar geospatial analysis API, with authentication, requests, and typed results ready to use.",
+        "documentationCta": "View documentation on npm",
+        "currentVersion": "Current version",
+        "publishedAt": "Published on",
+        "compatibility": "Compatibility",
+        "installation": "Installation",
+        "installationInstruction": "Install the package in your application's project.",
+        "availableCapabilities": "Available analyses",
+        "capabilitiesDescription": "Operations exposed by this SDK, read from the capabilities manifest. Expand a row to view its signature, parameters, and return type.",
+        "all": "All",
+        "core": "Core",
+        "routing": "Routing",
+        "operation": "Operation",
+        "category": "Category",
+        "parameters": "Parameters",
+        "return": "Return",
+        "signature": "Signature",
+        "parameter": "Parameter",
+        "type": "Type",
+        "required": "Required",
+        "nullable": "Nullable",
+        "default": "Default",
+        "description": "Description",
+        "returns": "Return",
+        "apiOperation": "API operation",
+        "implementation": "Implementation",
+        "versions": "Versions",
+        "versionHistory": "SDK version history",
+        "versionsDescription": "Published versions, newest first. The current version is highlighted.",
+        "compatibilityDescription": "Minimum required versions and the latest versions against which the SDK has been tested.",
+        "minimum": "Minimum",
+        "testedThrough": "Tested through",
+        "copy": "Copy",
+        "copied": "Copied",
+        "unknown": "Not specified",
+        "requiredCount": "required",
+        "parameterCount": "parameters",
+        "channelLabels": {
+          "ALPHA": "ALPHA",
+          "BETA": "BETA",
+          "RC": "RC",
+          "STABLE": "STABLE"
+        },
+        "repositoryLabels": {
+          "LOCAL": "Local",
+          "NPM": "npm"
+        },
+        "version": "Version",
+        "channel": "Channel",
+        "repositories": "Repositories",
+        "tag": "Tag",
+        "commit": "Commit",
+        "current": "Current",
+        "newer": "Newer",
+        "viewRelease": "View release",
+        "noReleaseNotes": "No release notes",
+        "node": "Node.js"
+      }
+    }
+  },
+  "links": {
+    "documentation": "https://www.npmjs.com/package/gonexar",
+    "releases": "https://www.npmjs.com/package/gonexar?activeTab=versions",
+    "repository": null
+  }
+}

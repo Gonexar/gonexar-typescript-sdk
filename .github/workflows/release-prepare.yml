@@ -1,0 +1,29 @@
+name: Release prepare
+
+# Criar a branch release/X.Y.Z a partir de developer e a unica acao manual de um release
+# (docs/release-process.md). Este workflow grava X.Y.Z em version (package.json) da propria
+# branch; o PR release/X.Y.Z -> master confere a versao (version-check) e o merge publica o SDK e cria
+# a tag vX.Y.Z com a GitHub Release.
+on:
+  push:
+    branches: ["release/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-prepare-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: startsWith(github.ref, 'refs/heads/release/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Write the release version on the branch
+        run: scripts/ci/release.sh prepare

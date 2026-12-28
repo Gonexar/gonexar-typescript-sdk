@@ -1,0 +1,61 @@
+{
+  "name": "gonexar",
+  "version": "0.1.0",
+  "description": "SDK oficial do Gonexar para TypeScript e JavaScript: integre a API de análise geoespacial à sua aplicação.",
+  "keywords": [
+    "gonexar",
+    "geospatial",
+    "gis",
+    "api",
+    "sdk",
+    "compliance"
+  ],
+  "homepage": "https://www.gonexar.com",
+  "bugs": "https://github.com/Gonexar/gonexar-typescript-sdk/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Gonexar/gonexar-typescript-sdk.git"
+  },
+  "license": "Apache-2.0",
+  "author": "Gonexar",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "lint": "eslint . && prettier --check .",
+    "format": "eslint --fix . && prettier --write .",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "prepack": "npm run build",
+    "version": "node scripts/write-version.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.78.0",
+    "vitest": "^5.1.2"
+  }
+}

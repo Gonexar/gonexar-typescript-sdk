@@ -1,0 +1,5 @@
+/dist/
+/reports/
+/package-lock.json
+*.md
+*.yml
